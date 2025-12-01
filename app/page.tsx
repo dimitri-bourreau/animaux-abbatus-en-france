@@ -1,7 +1,7 @@
 "use client";
 
 import { animals, totalCount, totalTerrestrialCount } from "./data/animals";
-import AnimalAnimation from "./components/AnimalAnimation";
+import AnimalModal from "./components/AnimalModal";
 import { useState } from "react";
 
 export default function Home() {
@@ -15,7 +15,7 @@ export default function Home() {
     setSelectedAnimal(animalId);
   };
 
-  const handleCancelAnimation = () => {
+  const handleCloseModal = () => {
     setSelectedAnimal(null);
   };
 
@@ -57,7 +57,7 @@ export default function Home() {
               Cliquez sur un animal ci-dessous pour visualiser l'ampleur
             </p>
             <p className="text-sm text-gray-500 max-w-2xl mx-auto">
-              Chaque animation montre la quantité réelle d'animaux abattus en zoomant progressivement.
+              Chaque icône représente un animal. Défilez pour prendre conscience de l'immensité de ces chiffres.
             </p>
           </div>
         </div>
@@ -137,11 +137,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Animation Overlay */}
+      {/* Modal */}
       {selectedAnimalData && (
-        <AnimalAnimation
+        <AnimalModal
           animal={selectedAnimalData}
-          onCancel={handleCancelAnimation}
+          onClose={handleCloseModal}
         />
       )}
     </main>
