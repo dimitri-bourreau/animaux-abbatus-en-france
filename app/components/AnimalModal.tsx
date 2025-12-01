@@ -13,9 +13,11 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
   const [visibleRange, setVisibleRange] = useState({ start: 0, end: 0 });
   const [isAtEnd, setIsAtEnd] = useState(false);
 
-  const iconsPerRow = 10;
-  const totalAnimalsToShow = 1000; // Always show exactly 1000 animals
+  const iconsPerRow = 5; // 5 animals per line
+  const totalAnimalsToShow = 10000; // Always show exactly 10000 animals
   const totalRows = Math.ceil(totalAnimalsToShow / iconsPerRow);
+  const animalsPerStack = 50; // Separator every 50 animals
+  const rowsPerStack = animalsPerStack / iconsPerRow; // 10 rows per stack
 
   useEffect(() => {
     const container = containerRef.current;
@@ -97,7 +99,7 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
         {/* Scrollable content */}
         <div
           ref={containerRef}
-          className="flex-1 overflow-y-auto p-6"
+          className="flex-1 overflow-y-auto p-6 relative"
           style={{
             height: "60vh",
           }}
@@ -108,7 +110,7 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
           )}
 
           {/* Render only visible rows */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 relative z-10">
             {Array.from({ length: rowsToRender }).map((_, index) => {
               const rowIndex = visibleRange.start + index;
               const startIdx = rowIndex * iconsPerRow;
@@ -117,21 +119,41 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
 
               if (rowIcons <= 0) return null;
 
+              // Calculate which stack this row belongs to
+              const stackNumber = Math.floor(startIdx / animalsPerStack);
+              const isFirstRowOfStack = startIdx % animalsPerStack === 0;
+              const animalsSeen = startIdx;
+
               return (
-                <div
-                  key={rowIndex}
-                  className="flex gap-2 justify-center items-center"
-                  style={{ height: "60px" }}
-                >
-                  {Array.from({ length: rowIcons }).map((_, iconIdx) => (
-                    <span
-                      key={iconIdx}
-                      className="text-4xl"
-                      style={{ display: "inline-block", width: "60px", textAlign: "center" }}
-                    >
-                      {animal.icon}
-                    </span>
-                  ))}
+                <div key={rowIndex} className="relative">
+                  {/* Separator line before first row of each stack */}
+                  {isFirstRowOfStack && stackNumber > 0 && (
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gray-400 -mt-1" />
+                  )}
+                  
+                  <div className="flex items-center gap-4">
+                    {/* Number on the left - show every 50 animals */}
+                    {isFirstRowOfStack ? (
+                      <div className="w-20 text-right text-sm font-semibold text-gray-600">
+                        {formatNumber(animalsSeen)}
+                      </div>
+                    ) : (
+                      <div className="w-20" /> // Spacer to align animals
+                    )}
+                    
+                    {/* Animals */}
+                    <div className="flex gap-2 justify-start items-center flex-1">
+                      {Array.from({ length: rowIcons }).map((_, iconIdx) => (
+                        <span
+                          key={iconIdx}
+                          className="text-4xl"
+                          style={{ display: "inline-block", width: "60px", textAlign: "center" }}
+                        >
+                          {animal.icon}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               );
             })}
