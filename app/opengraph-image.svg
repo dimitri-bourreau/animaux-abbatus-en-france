@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fef3c7;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#fed7aa;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  
+  <!-- Title -->
+  <text x="600" y="250" font-family="Arial, sans-serif" font-size="72" font-weight="bold" text-anchor="middle" fill="#1f2937">
+    Animaux Abattus en France
+  </text>
+  
+  <!-- Subtitle -->
+  <text x="600" y="320" font-family="Arial, sans-serif" font-size="36" text-anchor="middle" fill="#4b5563">
+    Visualisation de la quantité d'animaux abattus
+  </text>
+  
+  <!-- Animal icons -->
+  <text x="300" y="450" font-size="80" text-anchor="middle">🐔</text>
+  <text x="450" y="450" font-size="80" text-anchor="middle">🐷</text>
+  <text x="600" y="450" font-size="80" text-anchor="middle">🐄</text>
+  <text x="750" y="450" font-size="80" text-anchor="middle">🐑</text>
+  <text x="900" y="450" font-size="80" text-anchor="middle">🐰</text>
+  
+  <!-- Number -->
+  <text x="600" y="550" font-family="Arial, sans-serif" font-size="48" font-weight="bold" text-anchor="middle" fill="#ea580c">
+    1 063 450 436
+  </text>
+  <text x="600" y="590" font-family="Arial, sans-serif" font-size="28" text-anchor="middle" fill="#6b7280">
+    animaux abattus en 2023
+  </text>
+</svg>
+
