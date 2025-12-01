@@ -67,6 +67,23 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
   };
 
   const percentage = (totalAnimalsToShow / animal.count) * 100;
+  
+  // Calculate scroll statistics
+  const numberOfScrollsNeeded = Math.ceil(animal.count / totalAnimalsToShow);
+  const averageScrollTime = 45; // Average time in seconds to scroll through 10000 animals
+  const totalTimeNeeded = (averageScrollTime * numberOfScrollsNeeded) / 60; // in minutes
+  
+  const formatTime = (minutes: number): string => {
+    if (minutes < 60) {
+      return `${Math.round(minutes)} minute${Math.round(minutes) !== 1 ? 's' : ''}`;
+    }
+    const hours = Math.floor(minutes / 60);
+    const mins = Math.round(minutes % 60);
+    if (mins === 0) {
+      return `${hours} heure${hours !== 1 ? 's' : ''}`;
+    }
+    return `${hours} heure${hours !== 1 ? 's' : ''} et ${mins} minute${mins !== 1 ? 's' : ''}`;
+  };
 
   // Generate rows to render (only visible ones)
   const rowsToRender = Math.max(0, visibleRange.end - visibleRange.start);
@@ -178,9 +195,17 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
             <p className="text-lg font-semibold text-gray-900 mb-2">
               Vous avez vu {formatNumber(totalAnimalsToShow)} animaux
             </p>
-            <p className="text-base text-gray-700">
+            <p className="text-base text-gray-700 mb-3">
               Cela représente <span className="font-bold text-orange-600">{percentage.toFixed(4)}%</span> du total de {formatNumber(animal.count)} animaux abattus
             </p>
+            <div className="pt-3 border-t border-orange-300">
+              <p className="text-base font-semibold text-gray-900">
+                Pour voir tous les animaux, vous devriez avoir défilé <span className="text-orange-600">{formatNumber(numberOfScrollsNeeded)} fois</span> plus.
+              </p>
+              <p className="text-sm text-gray-600 mt-2">
+                Au rythme moyen de défilement, il vous faudrait environ <span className="font-semibold">{formatTime(totalTimeNeeded)}</span> pour parcourir la liste complète.
+              </p>
+            </div>
           </div>
         </div>
       </div>

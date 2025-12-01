@@ -66,9 +66,12 @@ export default function Home() {
       {/* Animal Buttons Grid */}
       <section className="min-h-screen flex flex-col items-center justify-center px-4 py-16">
         <div className="max-w-6xl w-full">
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-12 text-center">
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 text-center">
             Explorez par espèce
           </h2>
+          <p className="text-lg md:text-xl text-gray-600 mb-12 text-center">
+            Une surprise vous attend à la fin de chaque défilement
+          </p>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {animals.map((animal) => (
               <button
