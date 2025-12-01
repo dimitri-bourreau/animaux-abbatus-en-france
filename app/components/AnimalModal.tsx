@@ -13,7 +13,18 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
   const [visibleRange, setVisibleRange] = useState({ start: 0, end: 0 });
   const [isAtEnd, setIsAtEnd] = useState(false);
 
-  const iconsPerRow = 5; // 5 animals per line
+  // Always 5 animals per row
+  const iconsPerRow = 5;
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const updateResponsive = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    updateResponsive();
+    window.addEventListener("resize", updateResponsive);
+    return () => window.removeEventListener("resize", updateResponsive);
+  }, []);
   const totalAnimalsToShow = 10000; // Always show exactly 10000 animals
   const totalRows = Math.ceil(totalAnimalsToShow / iconsPerRow);
   const animalsPerStack = 50; // Separator every 50 animals
@@ -23,11 +34,12 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
     const container = containerRef.current;
     if (!container) return;
 
+    const rowHeight = isMobile ? 48 : 60;
+
     const updateVisibleRange = () => {
       const scrollTop = container.scrollTop;
       const containerHeight = container.clientHeight;
       const scrollHeight = container.scrollHeight;
-      const rowHeight = 60; // Height of each row
       
       // Check if at end - more lenient threshold
       const threshold = 100; // 100px threshold for better detection
@@ -60,7 +72,7 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
       container.removeEventListener("scroll", updateVisibleRange);
       window.removeEventListener("resize", updateVisibleRange);
     };
-  }, [totalRows]);
+  }, [totalRows, isMobile]);
 
   const formatNumber = (num: number): string => {
     return new Intl.NumberFormat("fr-FR").format(num);
@@ -87,27 +99,29 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
 
   // Generate rows to render (only visible ones)
   const rowsToRender = Math.max(0, visibleRange.end - visibleRange.start);
-  const spacerHeight = visibleRange.start * 60; // Height of rows above visible area
+  const rowHeight = isMobile ? 48 : 60;
+  const spacerHeight = visibleRange.start * rowHeight; // Height of rows above visible area
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] sm:max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="text-5xl">{animal.icon}</div>
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">
+        <div className="p-4 sm:p-6 border-b border-gray-200 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
+            <div className="text-3xl sm:text-4xl md:text-5xl flex-shrink-0">{animal.icon}</div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 truncate">
                 {formatNumber(animal.count)}
               </h2>
-              <p className="text-gray-600">
+              <p className="text-xs sm:text-sm md:text-base text-gray-600 truncate">
                 {animal.description || `${animal.name} abattus en ${animal.year}`}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl font-bold w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+            className="text-gray-400 active:text-gray-600 md:hover:text-gray-600 text-xl sm:text-2xl font-bold w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full active:bg-gray-100 md:hover:bg-gray-100 transition-colors flex-shrink-0 touch-manipulation"
+            aria-label="Fermer"
           >
             ✕
           </button>
@@ -116,9 +130,9 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
         {/* Scrollable content */}
         <div
           ref={containerRef}
-          className="flex-1 overflow-y-auto p-6 relative"
+          className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 relative"
           style={{
-            height: "60vh",
+            height: "calc(95vh - 80px)",
           }}
         >
           {/* Spacer for rows above visible area */}
@@ -142,29 +156,34 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
               const animalsSeen = startIdx;
 
               return (
-                <div key={rowIndex} className="relative">
+                <div key={rowIndex} className="relative" style={{ minHeight: "48px", display: "flex", alignItems: "center" }}>
                   {/* Separator line before first row of each stack */}
                   {isFirstRowOfStack && stackNumber > 0 && (
-                    <div className="absolute top-0 left-0 right-0 h-px bg-gray-400 -mt-1" />
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gray-400" />
                   )}
                   
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2 sm:gap-4 w-full">
                     {/* Number on the left - show every 50 animals */}
                     {isFirstRowOfStack ? (
-                      <div className="w-20 text-right text-sm font-semibold text-gray-600">
+                      <div className="w-12 sm:w-16 md:w-20 text-right text-xs sm:text-sm font-semibold text-gray-600 flex-shrink-0">
                         {formatNumber(animalsSeen)}
                       </div>
                     ) : (
-                      <div className="w-20" /> // Spacer to align animals
+                      <div className="w-12 sm:w-16 md:w-20 flex-shrink-0" /> // Spacer to align animals
                     )}
                     
                     {/* Animals */}
-                    <div className="flex gap-2 justify-start items-center flex-1">
+                    <div className="flex gap-1 sm:gap-2 justify-start items-center flex-1 flex-wrap">
                       {Array.from({ length: rowIcons }).map((_, iconIdx) => (
                         <span
                           key={iconIdx}
-                          className="text-4xl"
-                          style={{ display: "inline-block", width: "60px", textAlign: "center" }}
+                          className="text-2xl sm:text-3xl md:text-4xl flex-shrink-0"
+                          style={{ 
+                            display: "inline-block", 
+                            width: isMobile ? "32px" : "48px", 
+                            textAlign: "center",
+                            lineHeight: 1
+                          }}
                         >
                           {animal.icon}
                         </span>
@@ -180,7 +199,7 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
           {visibleRange.end < totalRows && (
             <div
               style={{
-                height: `${(totalRows - visibleRange.end) * 60}px`,
+                height: `${(totalRows - visibleRange.end) * rowHeight}px`,
               }}
               aria-hidden="true"
             />
@@ -188,21 +207,21 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
 
           {/* End message - always rendered, shown when scrolled to bottom */}
           <div 
-            className={`mt-8 p-6 bg-gradient-to-r from-orange-100 to-pink-100 rounded-xl border-2 border-orange-300 transition-opacity duration-300 ${
+            className={`mt-4 sm:mt-6 md:mt-8 p-4 sm:p-5 md:p-6 bg-gradient-to-r from-orange-100 to-pink-100 rounded-lg sm:rounded-xl border-2 border-orange-300 transition-opacity duration-300 ${
               isAtEnd ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
           >
-            <p className="text-lg font-semibold text-gray-900 mb-2">
+            <p className="text-base sm:text-lg font-semibold text-gray-900 mb-2">
               Vous avez vu {formatNumber(totalAnimalsToShow)} animaux
             </p>
-            <p className="text-base text-gray-700 mb-3">
+            <p className="text-sm sm:text-base text-gray-700 mb-3">
               Cela représente <span className="font-bold text-orange-600">{percentage.toFixed(4)}%</span> du total de {formatNumber(animal.count)} animaux abattus
             </p>
             <div className="pt-3 border-t border-orange-300">
-              <p className="text-base font-semibold text-gray-900">
+              <p className="text-sm sm:text-base font-semibold text-gray-900">
                 Pour voir tous les animaux, vous devriez avoir défilé <span className="text-orange-600">{formatNumber(numberOfScrollsNeeded)} fois</span> plus.
               </p>
-              <p className="text-sm text-gray-600 mt-2">
+              <p className="text-xs sm:text-sm text-gray-600 mt-2">
                 Au rythme moyen de défilement, il vous faudrait environ <span className="font-semibold">{formatTime(totalTimeNeeded)}</span> pour parcourir la liste complète.
               </p>
             </div>

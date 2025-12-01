@@ -104,3 +104,4 @@ export const animals: Animal[] = [
 export const totalCount = 1063450436;
 export const totalTerrestrialCount = 882828164;
 
+
