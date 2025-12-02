@@ -103,10 +103,10 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
   const spacerHeight = visibleRange.start * rowHeight; // Height of rows above visible area
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-      <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] sm:max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl w-full max-w-4xl h-[calc(100vh-1rem)] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-gray-200 flex items-center justify-between gap-2">
+        <div className="p-3 sm:p-6 border-b border-gray-200 flex items-center justify-between gap-2 flex-shrink-0">
           <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
             <div className="text-3xl sm:text-4xl md:text-5xl flex-shrink-0">{animal.icon}</div>
             <div className="min-w-0 flex-1">
@@ -130,10 +130,7 @@ export default function AnimalModal({ animal, onClose }: AnimalModalProps) {
         {/* Scrollable content */}
         <div
           ref={containerRef}
-          className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 relative"
-          style={{
-            height: "calc(95vh - 80px)",
-          }}
+          className="flex-1 overflow-y-auto p-3 sm:p-4 md:p-6 relative min-h-0"
         >
           {/* Spacer for rows above visible area */}
           {spacerHeight > 0 && (
